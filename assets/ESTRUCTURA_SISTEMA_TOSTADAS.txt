@@ -1,0 +1,220 @@
+🥪 ESTRUCTURA DE LA BASE DE DATOS - SISTEMA DE TOSTADAS LOS PERICOS
+================================================================
+
+🏗️ ARQUITECTURA GENERAL
+=======================
+El sistema está construido con PHP + MySQL siguiendo el patrón MVC (Modelo-Vista-Controlador). 
+La base de datos se llama 'tostadas' y está configurada para conexión local.
+
+🗄️ TABLAS PRINCIPALES IDENTIFICADAS
+====================================
+
+1. TABLA 'usuarios'
+-------------------
+- id (PK, auto-increment)
+- nombre (nombre completo del usuario)
+- usuario (nombre de usuario para login)
+- password (contraseña encriptada)
+- rol_id (FK a tabla roles)
+- email, telefono, foto, userid
+- estado (activo/inactivo)
+
+2. TABLA 'roles'
+----------------
+- id (PK)
+- nombre (Administrador, Vendedor, Aperturador, Supervisor)
+- descripcion
+
+3. TABLA 'zonas'
+----------------
+- id (PK)
+- nombre (ej: "Zona Norte", "Zona Sur")
+- descripcion
+- color (código hexadecimal para identificación visual)
+- estado (activo/inactivo)
+
+4. TABLA 'asignaciones_vendedores' ⭐ TABLA CLAVE
+-------------------------------------------------
+- id (PK, auto-increment)
+- vendedor_id (FK a usuarios)
+- zona_id (FK a zonas)
+- estado (ACTIVA, INACTIVA)
+- observaciones
+- fecha_asignacion (timestamp automático)
+
+5. TABLA 'pedidos'
+------------------
+- id (PK)
+- vendedor_id (FK a usuarios)
+- zona_id (FK a zonas)
+- cantidad, fecha_pedido, fecha_entrega
+- descuento, descuento_porcentaje
+- estado (PENDIENTE, APROBADO, RECHAZADO, ENTREGADO)
+- admin_id, comentarios_admin
+- fecha_creacion, fecha_actualizacion
+
+🔗 RELACIONES ENTRE TABLAS
+==========================
+usuarios (rol_id = 2 o 3) ←→ asignaciones_vendedores ←→ zonas
+     ↓                              ↓
+  pedidos ←→ zonas (para ruteo de entregas)
+
+🎯 SISTEMA DE ASIGNACIÓN DE VENDEDORES
+======================================
+
+¿CÓMO FUNCIONA?
+----------------
+1. Selección de Vendedor: Solo usuarios con rol_id = 2 (Vendedor) o rol_id = 3 (Supervisor) 
+   pueden ser asignados a zonas.
+
+2. Asignación Múltiple: Un vendedor puede ser asignado a múltiples zonas simultáneamente.
+
+3. Gestión de Estados: Las asignaciones tienen estados:
+   - ACTIVA: Zona asignada y operativa
+   - INACTIVA: Zona desasignada temporalmente
+
+4. Flujo de Trabajo:
+   Vendedor se registra → Admin asigna zonas → Vendedor puede hacer pedidos → 
+   Sistema rutea por zonas asignadas
+
+FUNCIONALIDADES CLAVE
+---------------------
+- Asignación Masiva: Puedes seleccionar múltiples zonas para un vendedor
+- Validación: No permite asignaciones duplicadas
+- Auditoría: Registra fecha de asignación y cambios
+- Visualización: Muestra zonas con colores distintivos
+- Reportes: Exporta asignaciones a CSV
+
+🚀 VENTAJAS DEL SISTEMA
+=======================
+1. Flexibilidad: Un vendedor puede cubrir múltiples zonas
+2. Escalabilidad: Fácil agregar nuevas zonas y vendedores
+3. Control: Los administradores tienen control total sobre asignaciones
+4. Trazabilidad: Seguimiento completo de quién está asignado a qué zona
+5. Integración: Se conecta con el sistema de pedidos para ruteo automático
+
+📁 ESTRUCTURA DEL PROYECTO
+==========================
+tostadasFront/
+├── ajax/              # Archivos AJAX para operaciones dinámicas
+├── controladores/      # Lógica de controladores MVC
+├── extensiones/        # Librerías (TCPDF, etc.)
+├── modelos/           # Modelos de datos y conexión BD
+├── vistas/            # Interfaz de usuario
+├── sql/               # Scripts de base de datos
+├── documentacion/     # Documentación de cambios
+├── extra/             # Archivos adicionales
+├── .htaccess         # Configuración del servidor
+└── index.php         # Archivo principal
+
+🔧 CARACTERÍSTICAS PRINCIPALES
+==============================
+
+Usuarios y Roles:
+- Administrador: Acceso completo al sistema
+- Aperturador: Acceso a ventas, productos, clientes e inicio
+- Vendedor: Acceso a ventas y productos (sin modificar clientes)
+
+Módulos Principales:
+- Dashboard: Estadísticas y resumen
+- Ventas: Crear y gestionar ventas
+- Productos: Gestión de inventario
+- Clientes: Base de datos de clientes
+- Reportes: Reportes de ventas
+- Usuarios: Gestión de usuarios y roles
+- Asignaciones: Gestión de vendedores por zonas
+- Pedidos: Sistema de pedidos con ruteo por zonas
+
+Funcionalidades Especiales:
+- Impuestos opcionales en ventas
+- Cálculo automático de cambio en efectivo
+- Códigos de factura únicos y secuenciales
+- Sistema de cancelación de ventas
+- Gestión de lotes de productos
+- Reportes en PDF
+- Sistema de asignación de vendedores a zonas
+- Ruteo automático de pedidos por zonas
+
+🎯 Usuarios por Defecto
+========================
+Administrador:
+- Usuario: admin
+- Contraseña: admin123
+- Rol: Administrador
+
+Aperturador:
+- Usuario: aperturador
+- Contraseña: aperturador123
+- Rol: Aperturador
+
+📊 SISTEMA DE PERMISOS
+=======================
+El sistema utiliza un sistema de permisos granular:
+- asignaciones.view: Ver asignaciones
+- asignaciones.create: Crear asignaciones
+- asignaciones.edit: Editar asignaciones
+- asignaciones.delete: Eliminar asignaciones
+- asignaciones.report: Generar reportes
+
+Los permisos se asignan por roles y controlan el acceso a cada funcionalidad.
+
+🔄 FLUJO DE ASIGNACIÓN COMPLETO
+================================
+1. El administrador accede al módulo de asignaciones
+2. Selecciona un vendedor del listado de usuarios con rol vendedor
+3. Selecciona una o múltiples zonas del listado de zonas activas
+4. Agrega observaciones opcionales
+5. Confirma la asignación
+6. El sistema valida que no existan duplicados
+7. Se crean los registros en la tabla asignaciones_vendedores
+8. El vendedor puede ahora hacer pedidos en sus zonas asignadas
+9. Los pedidos se rutean automáticamente según la zona
+
+💾 CONFIGURACIÓN DE BASE DE DATOS
+==================================
+Archivo: modelos/conexion.php
+Configuración actual:
+- Host: localhost
+- Base de datos: tostadas
+- Usuario: root
+- Contraseña: (vacía)
+
+⚠️ IMPORTANTE PARA PRODUCCIÓN:
+- Cambiar credenciales de base de datos
+- Configurar usuario con permisos limitados
+- Habilitar SSL si es necesario
+- Configurar backup automático
+
+🔍 PARA LA IA
+==============
+Este sistema es un gestor de territorios de ventas donde:
+- Los vendedores son usuarios con roles específicos
+- Las zonas son áreas geográficas de venta
+- Las asignaciones son la relación muchos-a-muchos entre vendedores y zonas
+- Los pedidos utilizan esta información para ruteo y seguimiento
+
+La base de datos está optimizada con índices para consultas rápidas y tiene 
+un sistema de auditoría completo para cambios en asignaciones.
+
+📈 CAPACIDADES DE REPORTES
+===========================
+- Reporte de asignaciones por vendedor
+- Reporte de asignaciones por zona
+- Exportación a CSV
+- Estadísticas de cobertura de zonas
+- Historial de cambios en asignaciones
+- Reporte de efectividad por vendedor
+
+🛡️ SEGURIDAD Y VALIDACIONES
+==============================
+- Verificación de permisos por usuario
+- Validación de datos en frontend y backend
+- Prevención de asignaciones duplicadas
+- Auditoría de todos los cambios
+- Control de acceso basado en roles
+- Sanitización de entradas de usuario
+
+---
+Versión: 1.0
+Última actualización: Diciembre 2024
+Sistema: Tostadas Los Pericos - Gestión de Vendedores y Zonas 

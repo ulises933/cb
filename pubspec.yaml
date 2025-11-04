@@ -1,0 +1,47 @@
+name: tostadasapp
+description: Aplicación para Los Pericos - Tostadería con perfiles de aperturador y vendedor
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.1.0
+  lottie: ^2.7.0
+  flutter_animate: ^4.2.0+1
+  shared_preferences: ^2.2.2
+  camera: ^0.10.5+5
+  image_picker: ^1.0.4
+  path_provider: ^2.1.1
+  url_launcher: ^6.3.0
+  http: ^1.2.2
+  flutter_blue_plus: ^1.32.12
+  intl: ^0.19.0
+  pdf: ^3.10.7
+  printing: ^5.11.1
+  share_plus: ^7.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/animations/
+    - assets/images/
+    - assets/images/pericoslogo.jpg
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/pericoslogo.jpg
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/images/pericoslogo.jpg
